@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Zhuge Liang's Oracle — Ancient 384-Verse Chinese Divination</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-parchment: #F7F3EA;
+      --card-parchment: #FCF9F2;
+      --tint-parchment: #EDE5D4;
+      --ink-primary: #1F1C18;
+      --ink-muted: #5C5449;
+      --cinnabar: #B83B2B;
+      --cinnabar-dark: #922B1E;
+      --bronze-gold: #A67C37;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-parchment);
+      color: var(--ink-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(166, 124, 55, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 88% 90%, rgba(184, 59, 43, 0.06) 0%, transparent 45%),
+        repeating-linear-gradient(0deg, rgba(31, 28, 24, 0.015) 0px, rgba(31, 28, 24, 0.015) 1px, transparent 1px, transparent 4px);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-cinzel {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    .font-cormorant {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .font-calligraphy {
+      font-family: 'Ma Shan Zheng', 'Noto Serif SC', 'KaiTi', serif;
+    }
+
+    .font-serif-cn {
+      font-family: 'Noto Serif SC', 'Songti SC', serif;
+    }
+
+    /* Main Scroll Card */
+    .oracle-scroll {
+      background-color: var(--card-parchment);
+      border: 1px solid rgba(166, 124, 55, 0.45);
+      box-shadow:
+        0 14px 38px rgba(31, 28, 24, 0.08),
+        inset 0 0 42px rgba(237, 229, 212, 0.55);
+      position: relative;
+    }
+
+    /* Corner Fretwork Ornaments */
+    .corner-fret {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-color: var(--cinnabar);
+      opacity: 0.65;
+      pointer-events: none;
+    }
+    .corner-tl { top: 8px; left: 8px; border-top: 2px solid; border-left: 2px solid; }
+    .corner-tr { top: 8px; right: 8px; border-top: 2px solid; border-right: 2px solid; }
+    .corner-bl { bottom: 8px; left: 8px; border-bottom: 2px solid; border-left: 2px solid; }
+    .corner-br { bottom: 8px; right: 8px; border-bottom: 2px solid; border-right: 2px solid; }
+
+    /* Interactive Oracle Character Tile */
+    .oracle-tile {
+      position: relative;
+      background: linear-gradient(180deg, #FFFDF8 0%, #F4ECE0 100%);
+      border: 1.5px solid rgba(166, 124, 55, 0.6);
+      box-shadow: 0 4px 12px rgba(31, 28, 24, 0.06), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .oracle-tile:hover {
+      transform: translateY(-3px);
+      border-color: var(--cinnabar);
+      box-shadow: 0 8px 20px rgba(184, 59, 43, 0.14);
+    }
+
+    .oracle-tile:active {
+      transform: scale(0.98);
+    }
+
+    .oracle-tile.drawn {
+      border-color: var(--cinnabar);
+      background: linear-gradient(180deg, #FFFDF9 0%, #F9F2E4 100%);
+    }
+
+    /* Traditional Tian-Zi-Ge grid lines inside drawn tile */
+    .tian-grid {
+      position: relative;
+    }
+    .tian-grid::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 10%;
+      right: 10%;
+      border-top: 1px dashed rgba(184, 59, 43, 0.2);
+      pointer-events: none;
+    }
+    .tian-grid::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 10%;
+      bottom: 10%;
+      border-left: 1px dashed rgba(184, 59, 43, 0.2);
+      pointer-events: none;
+    }
+
+    /* Cinnabar Seal Stamp */
+    .seal-stamp {
+      background-color: var(--cinnabar);
+      color: #FCF9F2;
+      border: 1.5px solid #F3D9D6;
+      box-shadow: 0 2px 6px rgba(184, 59, 43, 0.32), inset 0 0 0 1.5px var(--cinnabar);
+    }
+
+    .seal-badge-outline {
+      color: var(--cinnabar);
+      border: 1.5px solid var(--cinnabar);
+      background-color: rgba(184, 59, 43, 0.06);
+    }
+
+    /* Primary Action Button */
+    .btn-oracle {
+      background: linear-gradient(135deg, #B83B2B 0%, #922B1E 100%);
+      color: #FCF9F2;
+      border: 1px solid #C99E48;
+      box-shadow: 0 6px 18px rgba(184, 59, 43, 0.26), inset 0 1px 0 rgba(255, 240, 195, 0.35);
+      transition: all 0.22s ease;
+    }
+
+    .btn-oracle:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(184, 59, 43, 0.36);
+      filter: brightness(1.05);
+    }
+
+    .btn-oracle:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-oracle:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Animations */
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes ritualSpin {
+      from { transform: rotate(0deg) scale(0.94); }
+      to { transform: rotate(720deg) scale(1.04); }
+    }
+
+    @keyframes popReveal {
+      0% { opacity: 0.3; transform: scale(0.86); }
+      70% { opacity: 1; transform: scale(1.04); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-slow-spin {
+      animation: slowSpin 75s linear infinite;
+    }
+
+    .animate-ritual-spin {
+      animation: ritualSpin 1.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .animate-pop {
+      animation: popReveal 0.35s ease-out forwards;
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.5s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="py-5 px-3 sm:py-8 sm:px-6 flex flex-col items-center">
+
+  <!-- Subtle Rotating Taiji & Bagua Watermark -->
+  <div class="fixed inset-0 pointer-events-none flex items-center justify-center overflow-hidden opacity-[0.045] z-0">
+    <svg class="w-[540px] h-[540px] sm:w-[700px] sm:h-[700px] animate-slow-spin" viewBox="0 0 200 200" fill="none">
+      <circle cx="100" cy="100" r="94" stroke="#1F1C18" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <circle cx="100" cy="100" r="82" stroke="#1F1C18" stroke-width="1"/>
+      <circle cx="100" cy="100" r="56" stroke="#1F1C18" stroke-width="1.5"/>
+      <path d="M100 44A56 56 0 0 1 100 156A28 28 0 0 1 100 100A28 28 0 0 0 100 44Z" fill="#1F1C18"/>
+      <circle cx="100" cy="72" r="7" fill="#F7F3EA"/>
+      <circle cx="100" cy="128" r="7" fill="#1F1C18"/>
+    </svg>
+  </div>
+
+  <!-- Main Container -->
+  <main class="w-full max-w-2xl relative z-10">
+
+    <!-- Header Plaque -->
+    <header class="text-center mb-5 sm:mb-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#A67C37]/45 bg-[#FCF9F2]/90 text-[11px] sm:text-xs text-[#5C5449] mb-2.5 shadow-sm">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#B83B2B]"></span>
+        <span class="tracking-wider uppercase font-medium">384 I Ching Lines · Kangxi Stroke Numerology</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-[#B83B2B]"></span>
+      </div>
+
+      <div class="flex items-center justify-center gap-2.5 sm:gap-3.5">
+        <span class="seal-stamp px-2 py-0.5 text-[11px] sm:text-xs rounded-sm font-serif-cn font-bold tracking-widest select-none">孔明</span>
+        <h1 class="font-cinzel text-2xl sm:text-4xl font-bold tracking-wider text-[#1F1C18]">
+          Zhuge Liang's Oracle
+        </h1>
+        <span class="seal-stamp px-2 py-0.5 text-[11px] sm:text-xs rounded-sm font-serif-cn font-bold tracking-widest select-none">神算</span>
+      </div>
+
+      <p class="mt-1.5 font-cormorant italic text-base sm:text-lg text-[#5C5449]">
+        Ancient 384-Verse Chinese Divination — Reveal Clarity Through Three Sacred Characters
+      </p>
+    </header>
+
+    <!-- Collapsible "How It Works — 3 Sacred Rules" Guide Card -->
+    <section class="mb-5 rounded-xl border border-[#A67C37]/45 bg-[#FCF9F2]/95 shadow-sm overflow-hidden">
+      <button id="toggle-guide-btn" type="button" class="w-full px-4 py-3 flex items-center justify-between text-left bg-[#EDE5D4]/55 hover:bg-[#EDE5D4]/80 transition-colors">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🏮</span>
+          <span class="font-cinzel text-xs sm:text-sm font-bold tracking-wide text-[#1F1C18]">
+            How It Works — The 3 Sacred Rules of Divination
+          </span>
+        </div>
+        <span id="guide-chevron" class="text-xs font-medium text-[#B83B2B] flex items-center gap-1">
+          <span id="guide-toggle-label">Hide Guide</span>
+          <svg id="guide-arrow" class="w-4 h-4 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </span>
+      </button>
+
+      <div id="guide-content" class="px-4 py-3.5 sm:px-5 sm:py-4 border-t border-[#A67C37]/25 space-y-3 text-xs sm:text-[13px] text-[#5C5449] leading-relaxed">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-2.5 rounded-lg bg-[#FFFDF8] border border-[#A67C37]/25">
+            <div class="font-bold text-[#B83B2B] mb-1">1. One Question Per Reading</div>
+            <p>Focus on a <strong>concrete decision, timing, or outcome</strong> (e.g., a job offer or financial move) rather than vague wishes.</p>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[#FFFDF8] border border-[#A67C37]/25">
+            <div class="font-bold text-[#B83B2B] mb-1">2. Trust Your First Instinct</div>
+            <p>Hold your question silently in mind, then tap to draw three characters. <strong>Don't overthink</strong>—your intuition guides the draw.</p>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[#FFFDF8] border border-[#A67C37]/25">
+            <div class="font-bold text-[#B83B2B] mb-1">3. The 384-Line Formula</div>
+            <p>Traditional <strong>Kangxi stroke counts</strong> form the Hundreds, Tens, and Ones digits <code class="text-[#1F1C18] bg-[#EDE5D4] px-1 rounded">(H×100 + T×10 + O)</code>, mapped to the 384 I Ching verses.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 1: Divination Input Altar -->
+    <section id="divination-panel" class="oracle-scroll rounded-xl p-5 sm:p-7">
+      <div class="corner-fret corner-tl"></div>
+      <div class="corner-fret corner-tr"></div>
+      <div class="corner-fret corner-bl"></div>
+      <div class="corner-fret corner-br"></div>
+
+      <!-- STEP 1: Question Framing & Inspiration Chips -->
+      <div class="mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-1 mb-2.5">
+          <h2 class="font-cinzel text-sm sm:text-base font-bold text-[#1F1C18] flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#B83B2B] text-[#FCF9F2] text-xs font-sans">1</span>
+            <span>Frame Your Question</span>
+          </h2>
+          <span class="text-[11px] text-[#5C5449] italic">💡 Tip: Specific questions yield clearer guidance</span>
+        </div>
+
+        <!-- Category Pills -->
+        <div id="category-pills" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+          <button type="button" data-cat="Wealth & Finance" class="cat-btn py-2 px-2.5 rounded-lg text-xs font-semibold border transition-all bg-[#B83B2B] text-[#FCF9F2] border-[#B83B2B] shadow-sm">
+            Wealth & Finance
+          </button>
+          <button type="button" data-cat="Career & Projects" class="cat-btn py-2 px-2.5 rounded-lg text-xs font-semibold border transition-all bg-[#FFFDF8] text-[#1F1C18] border-[#A67C37]/45 hover:border-[#B83B2B]">
+            Career & Projects
+          </button>
+          <button type="button" data-cat="Love & Relationships" class="cat-btn py-2 px-2.5 rounded-lg text-xs font-semibold border transition-all bg-[#FFFDF8] text-[#1F1C18] border-[#A67C37]/45 hover:border-[#B83B2B]">
+            Love & Relationships
+          </button>
+          <button type="button" data-cat="Major Decision" class="cat-btn py-2 px-2.5 rounded-lg text-xs font-semibold border transition-all bg-[#FFFDF8] text-[#1F1C18] border-[#A67C37]/45 hover:border-[#B83B2B]">
+            Major Decision
+          </button>
+        </div>
+
+        <!-- Question Input Field -->
+        <div class="relative mb-2.5">
+          <input
+            id="question-input"
+            type="text"
+            maxlength="90"
+            value="How will my financial luck unfold this month?"
+            placeholder="Type your specific question here or pick an inspiration prompt below..."
+            class="w-full px-3.5 py-2.5 rounded-lg bg-[#FFFDF8] border border-[#A67C37]/55 text-sm text-[#1F1C18] placeholder-[#5C5449]/60 focus:outline-none focus:border-[#B83B2B] transition-colors"
+          />
+        </div>
+
+        <!-- Clickable Question Inspiration Chips -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] text-[#5C5449] font-medium mr-0.5">Need inspiration? Tap a prompt:</span>
+          <button type="button" class="prompt-chip text-[11px] px-2.5 py-1 rounded-full bg-[#EDE5D4]/75 hover:bg-[#B83B2B]/10 text-[#1F1C18] border border-[#A67C37]/35 hover:border-[#B83B2B]/50 transition-colors" data-cat="Wealth & Finance" data-q="How will my financial luck unfold this month?">
+            "Financial luck this month?"
+          </button>
+          <button type="button" class="prompt-chip text-[11px] px-2.5 py-1 rounded-full bg-[#EDE5D4]/75 hover:bg-[#B83B2B]/10 text-[#1F1C18] border border-[#A67C37]/35 hover:border-[#B83B2B]/50 transition-colors" data-cat="Major Decision" data-q="Should I pursue this new opportunity?">
+            "Pursue this opportunity?"
+          </button>
+          <button type="button" class="prompt-chip text-[11px] px-2.5 py-1 rounded-full bg-[#EDE5D4]/75 hover:bg-[#B83B2B]/10 text-[#1F1C18] border border-[#A67C37]/35 hover:border-[#B83B2B]/50 transition-colors" data-cat="Career & Projects" data-q="What is currently blocking my progress?">
+            "What's blocking my progress?"
+          </button>
+          <button type="button" class="prompt-chip text-[11px] px-2.5 py-1 rounded-full bg-[#EDE5D4]/75 hover:bg-[#B83B2B]/10 text-[#1F1C18] border border-[#A67C37]/35 hover:border-[#B83B2B]/50 transition-colors" data-cat="Love & Relationships" data-q="Where is this connection heading?">
+            "Where is this connection heading?"
+          </button>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="flex items-center gap-3 my-5 opacity-65">
+        <div class="h-px flex-1 bg-gradient-to-r from-transparent via-[#A67C37] to-transparent"></div>
+        <span class="text-xs text-[#B83B2B]">❖</span>
+        <div class="h-px flex-1 bg-gradient-to-r from-transparent via-[#A67C37] to-transparent"></div>
+      </div>
+
+      <!-- STEP 2: Three Chinese Characters Ritual -->
+      <div class="mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="font-cinzel text-sm sm:text-base font-bold text-[#1F1C18] flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#B83B2B] text-[#FCF9F2] text-xs font-sans">2</span>
+            <span>Draw Your 3 Sacred Characters</span>
+          </h2>
+
+          <div class="flex items-center gap-2">
+            <button id="draw-all-btn" type="button" class="text-xs font-medium text-[#B83B2B] hover:underline px-2 py-1 rounded hover:bg-[#B83B2B]/5 transition-colors">
+              ✨ Draw All 3 at Once
+            </button>
+          </div>
+        </div>
+
+        <p id="mode-instruction" class="text-xs text-[#5C5449] mb-4 leading-relaxed">
+          Hold your question clearly in mind, then <strong>tap each tile one by one</strong> to reveal three Traditional Chinese characters. Each character's <strong>Kangxi stroke count</strong> determines one digit of your verse number.
+        </p>
+
+        <!-- MODE A: Tap-to-Draw 3 Interactive Tiles (Default) -->
+        <div id="tap-draw-grid" class="grid grid-cols-3 gap-2.5 sm:gap-4">
+          <!-- Tile 0: Hundreds -->
+          <button type="button" id="tile-0" data-idx="0" class="oracle-tile rounded-xl p-3 sm:p-4 flex flex-col items-center justify-between min-h-[168px] sm:min-h-[192px] text-center cursor-pointer focus:outline-none">
+            <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#A67C37]">
+              1st · Hundreds
+            </span>
+
+            <div id="tile-body-0" class="my-auto flex flex-col items-center justify-center py-2">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border border-dashed border-[#B83B2B]/45 flex items-center justify-center mb-2 text-[#B83B2B]/75">
+                <span class="font-calligraphy text-2xl">卦</span>
+              </div>
+              <span class="text-[11px] text-[#5C5449] leading-tight px-1">
+                Hold your question, tap to draw 1st
+              </span>
+            </div>
+
+            <span id="tile-footer-0" class="text-[10px] font-medium text-[#B83B2B] bg-[#B83B2B]/8 px-2 py-0.5 rounded-full">
+              Tap to Reveal
+            </span>
+          </button>
+
+          <!-- Tile 1: Tens -->
+          <button type="button" id="tile-1" data-idx="1" class="oracle-tile rounded-xl p-3 sm:p-4 flex flex-col items-center justify-between min-h-[168px] sm:min-h-[192px] text-center cursor-pointer focus:outline-none">
+            <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#A67C37]">
+              2nd · Tens
+            </span>
+
+            <div id="tile-body-1" class="my-auto flex flex-col items-center justify-center py-2">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border border-dashed border-[#B83B2B]/45 flex items-center justify-center mb-2 text-[#B83B2B]/75">
+                <span class="font-calligraphy text-2xl">爻</span>
+              </div>
+              <span class="text-[11px] text-[#5C5449] leading-tight px-1">
+                Breathe calmly, tap to draw 2nd
+              </span>
+            </div>
+
+            <span id="tile-footer-1" class="text-[10px] font-medium text-[#B83B2B] bg-[#B83B2B]/8 px-2 py-0.5 rounded-full">
+              Tap to Reveal
+            </span>
+          </button>
+
+          <!-- Tile 2: Ones -->
+          <button type="button" id="tile-2" data-idx="2" class="oracle-tile rounded-xl p-3 sm:p-4 flex flex-col items-center justify-between min-h-[168px] sm:min-h-[192px] text-center cursor-pointer focus:outline-none">
+            <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#A67C37]">
+              3rd · Ones
+            </span>
+
+            <div id="tile-body-2" class="my-auto flex flex-col items-center justify-center py-2">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border border-dashed border-[#B83B2B]/45 flex items-center justify-center mb-2 text-[#B83B2B]/75">
+                <span class="font-calligraphy text-2xl">籤</span>
+              </div>
+              <span class="text-[11px] text-[#5C5449] leading-tight px-1">
+                Trust instinct, tap to draw 3rd
+              </span>
+            </div>
+
+            <span id="tile-footer-2" class="text-[10px] font-medium text-[#B83B2B] bg-[#B83B2B]/8 px-2 py-0.5 rounded-full">
+              Tap to Reveal
+            </span>
+          </button>
+        </div>
+
+        <!-- MODE B: Optional Manual Chinese Character Input (Hidden by default) -->
+        <div id="manual-input-grid" class="hidden grid-cols-3 gap-3 sm:gap-5 max-w-md mx-auto">
+          <div class="flex flex-col items-center">
+            <span class="text-[11px] font-semibold text-[#A67C37] mb-1.5">1st · Hundreds</span>
+            <div class="tian-grid w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-[#FFFDF8] border-2 border-[#B83B2B] flex items-center justify-center">
+              <input id="manual-char-0" type="text" placeholder="字" autocomplete="off" class="w-full h-full bg-transparent text-center font-calligraphy text-4xl sm:text-5xl text-[#1F1C18] placeholder-[#5C5449]/25 focus:outline-none z-10" />
+            </div>
+            <span id="manual-info-0" class="mt-1.5 text-[11px] text-[#5C5449] text-center">Awaiting character</span>
+          </div>
+
+          <div class="flex flex-col items-center">
+            <span class="text-[11px] font-semibold text-[#A67C37] mb-1.5">2nd · Tens</span>
+            <div class="tian-grid w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-[#FFFDF8] border-2 border-[#B83B2B] flex items-center justify-center">
+              <input id="manual-char-1" type="text" placeholder="字" autocomplete="off" class="w-full h-full bg-transparent text-center font-calligraphy text-4xl sm:text-5xl text-[#1F1C18] placeholder-[#5C5449]/25 focus:outline-none z-10" />
+            </div>
+            <span id="manual-info-1" class="mt-1.5 text-[11px] text-[#5C5449] text-center">Awaiting character</span>
+          </div>
+
+          <div class="flex flex-col items-center">
+            <span class="text-[11px] font-semibold text-[#A67C37] mb-1.5">3rd · Ones</span>
+            <div class="tian-grid w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-[#FFFDF8] border-2 border-[#B83B2B] flex items-center justify-center">
+              <input id="manual-char-2" type="text" placeholder="字" autocomplete="off" class="w-full h-full bg-transparent text-center font-calligraphy text-4xl sm:text-5xl text-[#1F1C18] placeholder-[#5C5449]/25 focus:outline-none z-10" />
+            </div>
+            <span id="manual-info-2" class="mt-1.5 text-[11px] text-[#5C5449] text-center">Awaiting character</span>
+          </div>
+        </div>
+
+        <!-- Secondary Toggle Link for Manual Input -->
+        <div class="mt-3 text-center">
+          <button id="toggle-mode-btn" type="button" class="text-xs text-[#5C5449] hover:text-[#B83B2B] underline decoration-dotted underline-offset-4 transition-colors">
+            Know Chinese? Type 3 characters manually
+          </button>
+        </div>
+
+        <!-- Live Calculation Breakdown Bar -->
+        <div class="mt-4 p-3 rounded-lg bg-[#EDE5D4]/65 border border-[#A67C37]/40 text-center">
+          <div class="text-[10px] uppercase tracking-widest text-[#A67C37] font-bold mb-1">
+            Live Stroke Numerology Formula
+          </div>
+          <p id="live-math-bar" class="text-xs text-[#1F1C18] font-medium leading-relaxed">
+            Tap all three tiles above to compute your Hundreds, Tens, and Ones digits (modulo 384).
+          </p>
+        </div>
+      </div>
+
+      <!-- Inline Validation Toast (replaces alert) -->
+      <div id="inline-warning" class="hidden mb-4 px-3.5 py-2.5 rounded-lg bg-[#B83B2B]/10 border border-[#B83B2B]/40 text-xs text-[#B83B2B] text-center font-medium"></div>
+
+      <!-- Reveal Oracle CTA Button -->
+      <button id="reveal-btn" type="button" class="btn-oracle w-full py-3.5 rounded-xl font-cinzel font-bold text-sm sm:text-base tracking-[0.14em] uppercase flex items-center justify-center gap-2">
+        <span>Reveal My Oracle Verse</span>
+      </button>
+    </section>
+
+    <!-- STAGE 2: Sacred Taiji Calculation Ritual Transition -->
+    <section id="ritual-panel" class="hidden oracle-scroll rounded-xl p-8 sm:p-12 text-center">
+      <div class="corner-fret corner-tl"></div>
+      <div class="corner-fret corner-tr"></div>
+      <div class="corner-fret corner-bl"></div>
+      <div class="corner-fret corner-br"></div>
+
+      <div class="flex flex-col items-center justify-center py-6">
+        <div class="w-32 h-32 sm:w-36 sm:h-36 mb-6 flex items-center justify-center">
+          <svg id="ritual-bagua" class="w-full h-full" viewBox="0 0 200 200" fill="none">
+            <circle cx="100" cy="100" r="95" stroke="#B83B2B" stroke-width="2" stroke-dasharray="6 4"/>
+            <circle cx="100" cy="100" r="84" stroke="#A67C37" stroke-width="1.5"/>
+            <circle cx="100" cy="100" r="56" stroke="#1F1C18" stroke-width="2"/>
+            <path d="M100 44A56 56 0 0 1 100 156A28 28 0 0 1 100 100A28 28 0 0 0 100 44Z" fill="#1F1C18"/>
+            <path d="M100 44A56 56 0 0 0 100 156A28 28 0 0 0 100 100A28 28 0 0 1 100 44Z" fill="#FCF9F2"/>
+            <circle cx="100" cy="72" r="7.5" fill="#FCF9F2"/>
+            <circle cx="100" cy="128" r="7.5" fill="#1F1C18"/>
+          </svg>
+        </div>
+
+        <h2 class="font-cinzel text-xl sm:text-2xl font-bold text-[#1F1C18] tracking-wide mb-2">
+          Consulting the 384 Lines…
+        </h2>
+        <p class="font-cormorant italic text-base text-[#5C5449]">
+          Aligning Kangxi stroke counts with Master Zhuge's ancient verses
+        </p>
+      </div>
+    </section>
+
+    <!-- STAGE 3: Structured English Oracle Scroll & Reading Hints -->
+    <section id="result-panel" class="hidden oracle-scroll rounded-xl p-5 sm:p-8 animate-fade-up">
+      <div class="corner-fret corner-tl"></div>
+      <div class="corner-fret corner-tr"></div>
+      <div class="corner-fret corner-bl"></div>
+      <div class="corner-fret corner-br"></div>
+
+      <!-- Verse Header & Oracle Tone Badge -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#A67C37]/40">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="seal-stamp px-2.5 py-1 rounded text-xs font-cinzel font-bold tracking-wider">
+              Verse #<span id="res-verse-num">123</span> of 384
+            </span>
+            <span id="res-category-tag" class="text-xs font-medium text-[#5C5449] bg-[#EDE5D4] px-2.5 py-1 rounded">
+              Wealth & Finance
+            </span>
+          </div>
+          <p class="mt-2 text-xs sm:text-sm text-[#1F1C18] font-medium">
+            <span class="text-[#5C5449]">Your Question:</span> "<span id="res-question-text" class="italic">How will my financial luck unfold this month?</span>"
+          </p>
+        </div>
+
+        <div class="self-start sm:self-center">
+          <div class="text-[10px] uppercase tracking-widest text-[#5C5449] mb-1 sm:text-right">Oracle Tone</div>
+          <span id="res-tone-badge" class="seal-badge-outline inline-block px-3 py-1 rounded-full text-xs font-bold tracking-wide">
+            Strategic Patience
+          </span>
+        </div>
+      </div>
+
+      <!-- The 3 Drawn Characters Summary -->
+      <div class="my-4 p-3.5 rounded-xl bg-[#EDE5D4]/55 border border-[#A67C37]/35">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#A67C37]">Your 3 Drawn Characters & Numerology</span>
+          <span id="res-formula-pill" class="text-[11px] font-semibold text-[#B83B2B]">123 → Verse #123</span>
+        </div>
+        <div id="res-chars-grid" class="grid grid-cols-3 gap-2 text-center">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Classical Chinese Verse + Poetic English Translation -->
+      <div class="my-5 py-6 px-4 sm:px-7 rounded-xl bg-gradient-to-b from-[#FFFDF9] to-[#F5EEDD] border-2 border-[#A67C37]/55 shadow-inner text-center">
+        <div class="text-[10px] uppercase tracking-[0.28em] text-[#A67C37] font-bold mb-3">
+          Classical Verse & Poetic Translation
+        </div>
+
+        <!-- Original Classical Chinese -->
+        <div id="res-cn-poem" class="font-calligraphy text-2xl sm:text-3xl text-[#1F1C18] tracking-widest leading-relaxed mb-4">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="w-16 h-px bg-[#B83B2B]/40 mx-auto mb-4"></div>
+
+        <!-- Poetic English Translation -->
+        <blockquote id="res-en-poem" class="font-cormorant italic text-lg sm:text-xl font-semibold text-[#1F1C18] leading-relaxed max-w-lg mx-auto">
+          <!-- Populated dynamically -->
+        </blockquote>
+      </div>
+
+      <!-- Guided Reading Sections with Explanatory Headers -->
+      <div class="space-y-3.5 text-xs sm:text-sm leading-relaxed">
+
+        <!-- 1. Symbolism & Metaphor Hint -->
+        <div class="p-4 rounded-xl bg-[#FFFDF8] border border-[#A67C37]/35">
+          <h3 class="font-cinzel font-bold text-[#B83B2B] text-xs sm:text-sm mb-1.5 flex items-center gap-1.5">
+            <span>🏮</span>
+            <span>Symbolism & Metaphor Hint</span>
+          </h3>
+          <p id="res-symbolism" class="text-[#1F1C18]/90"></p>
+        </div>
+
+        <!-- 2. Guidance for Your Question -->
+        <div class="p-4 rounded-xl bg-[#FFFDF8] border border-[#A67C37]/35">
+          <h3 class="font-cinzel font-bold text-[#B83B2B] text-xs sm:text-sm mb-1.5 flex items-center gap-1.5">
+            <span>🧭</span>
+            <span id="res-guidance-header">Guidance for Your Question</span>
+          </h3>
+          <p id="res-guidance" class="text-[#1F1C18]/90"></p>
+        </div>
+
+        <!-- 3. Actionable Do's & Don'ts -->
+        <div class="p-4 rounded-xl bg-[#B83B2B]/[0.04] border border-[#B83B2B]/25">
+          <h3 class="font-cinzel font-bold text-[#B83B2B] text-xs sm:text-sm mb-2 flex items-center gap-1.5">
+            <span>📜</span>
+            <span>Actionable Do's & Don'ts</span>
+          </h3>
+          <ul class="space-y-2 text-[#1F1C18]">
+            <li class="flex items-start gap-2">
+              <span class="inline-block px-1.5 py-0.5 rounded bg-emerald-800/10 text-emerald-900 font-bold text-[11px] shrink-0 mt-0.5">DO</span>
+              <span id="res-do-text"></span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="inline-block px-1.5 py-0.5 rounded bg-[#B83B2B]/15 text-[#B83B2B] font-bold text-[11px] shrink-0 mt-0.5">AVOID</span>
+              <span id="res-avoid-text"></span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom Action Buttons -->
+      <div class="mt-6 pt-4 border-t border-[#A67C37]/35 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="copy-btn" type="button" class="py-3 px-4 rounded-xl border-2 border-[#B83B2B] bg-[#FFFDF8] text-[#B83B2B] font-cinzel font-bold text-xs sm:text-sm tracking-wider hover:bg-[#B83B2B]/5 transition-all flex items-center justify-center gap-2">
+          <span>📋 Share / Copy Oracle Reading</span>
+        </button>
+        <button id="again-btn" type="button" class="btn-oracle py-3 px-4 rounded-xl font-cinzel font-bold text-xs sm:text-sm tracking-wider flex items-center justify-center gap-2">
+          <span>🔄 Draw Another Oracle</span>
+        </button>
+      </div>
+
+      <!-- Clipboard Toast -->
+      <div id="copy-toast" class="hidden mt-3 py-2 px-3 rounded-lg bg-[#1F1C18] text-[#FCF9F2] text-xs text-center">
+        Oracle reading copied to clipboard! Ready to paste and share.
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-6 text-center text-[11px] text-[#5C5449]/80 space-y-1">
+      <p>Zhuge Liang's Oracle (諸葛神算) · 384 Verses Aligned with the 64 Hexagrams of the I Ching</p>
+      <p>Designed for mindful reflection and strategic clarity.</p>
+    </footer>
+
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. CURATED 108 TRADITIONAL CHINESE CHARACTERS (WITH PINYIN, MEANING & KANGXI STROKES)
+     * ============================================================================
+     */
+    const CURATED_CHARACTERS = [
+      { char: "一", pinyin: "Yī", meaning: "Unity & Origin", strokes: 1 },
+      { char: "二", pinyin: "Èr", meaning: "Duality & Balance", strokes: 2 },
+      { char: "三", pinyin: "Sān", meaning: "Harmony & Growth", strokes: 3 },
+      { char: "天", pinyin: "Tiān", meaning: "Heaven & Timing", strokes: 4 },
+      { char: "地", pinyin: "Dì", meaning: "Earth & Foundation", strokes: 6 },
+      { char: "人", pinyin: "Rén", meaning: "Humanity & Bonds", strokes: 2 },
+      { char: "和", pinyin: "Hé", meaning: "Peace & Accord", strokes: 8 },
+      { char: "道", pinyin: "Dào", meaning: "The Way & Path", strokes: 16 },
+      { char: "心", pinyin: "Xīn", meaning: "Heart & Intent", strokes: 4 },
+      { char: "風", pinyin: "Fēng", meaning: "Wind & Momentum", strokes: 9 },
+      { char: "雲", pinyin: "Yún", meaning: "Clouds & Change", strokes: 12 },
+      { char: "雷", pinyin: "Léi", meaning: "Thunder & Awakening", strokes: 13 },
+      { char: "雨", pinyin: "Yǔ", meaning: "Rain & Nourishment", strokes: 8 },
+      { char: "水", pinyin: "Shuǐ", meaning: "Water & Flow", strokes: 4 },
+      { char: "山", pinyin: "Shān", meaning: "Mountain & Stillness", strokes: 3 },
+      { char: "川", pinyin: "Chuān", meaning: "River & Passage", strokes: 3 },
+      { char: "海", pinyin: "Hǎi", meaning: "Ocean & Vastness", strokes: 11 },
+      { char: "日", pinyin: "Rì", meaning: "Sun & Clarity", strokes: 4 },
+      { char: "月", pinyin: "Yuè", meaning: "Moon & Cycles", strokes: 4 },
+      { char: "星", pinyin: "Xīng", meaning: "Star & Destiny", strokes: 9 },
+      { char: "光", pinyin: "Guāng", meaning: "Radiance & Insight", strokes: 6 },
+      { char: "明", pinyin: "Míng", meaning: "Brightness & Truth", strokes: 8 },
+      { char: "春", pinyin: "Chūn", meaning: "Spring & Renewal", strokes: 9 },
+      { char: "夏", pinyin: "Xià", meaning: "Summer & Vitality", strokes: 10 },
+      { char: "秋", pinyin: "Qiū", meaning: "Autumn & Harvest", strokes: 9 },
+      { char: "冬", pinyin: "Dōng", meaning: "Winter & Storage", strokes: 5 },
+      { char: "龍", pinyin: "Lóng", meaning: "Dragon & Ascent", strokes: 16 },
+      { char: "鳳", pinyin: "Fèng", meaning: "Phoenix & Grace", strokes: 14 },
+      { char: "虎", pinyin: "Hǔ", meaning: "Tiger & Courage", strokes: 8 },
+      { char: "鶴", pinyin: "Hè", meaning: "Crane & Longevity", strokes: 21 },
+      { char: "馬", pinyin: "Mǎ", meaning: "Steed & Swiftness", strokes: 10 },
+      { char: "魚", pinyin: "Yú", meaning: "Fish & Abundance", strokes: 11 },
+      { char: "松", pinyin: "Sōng", meaning: "Pine & Endurance", strokes: 8 },
+      { char: "竹", pinyin: "Zhú", meaning: "Bamboo & Resilience", strokes: 6 },
+      { char: "梅", pinyin: "Méi", meaning: "Plum Blossom & Grit", strokes: 11 },
+      { char: "蘭", pinyin: "Lán", meaning: "Orchid & Virtue", strokes: 23 },
+      { char: "菊", pinyin: "Jú", meaning: "Chrysanthemum & Poise", strokes: 14 },
+      { char: "蓮", pinyin: "Lián", meaning: "Lotus & Purity", strokes: 17 },
+      { char: "桃", pinyin: "Táo", meaning: "Peach & Romance", strokes: 10 },
+      { char: "柳", pinyin: "Liǔ", meaning: "Willow & Flexibility", strokes: 9 },
+      { char: "金", pinyin: "Jīn", meaning: "Gold & Value", strokes: 8 },
+      { char: "玉", pinyin: "Yù", meaning: "Jade & Refinement", strokes: 5 },
+      { char: "寶", pinyin: "Bǎo", meaning: "Treasure & Worth", strokes: 20 },
+      { char: "財", pinyin: "Cái", meaning: "Wealth & Resources", strokes: 10 },
+      { char: "祿", pinyin: "Lù", meaning: "Prosperity & Rank", strokes: 13 },
+      { char: "福", pinyin: "Fú", meaning: "Blessing & Fortune", strokes: 14 },
+      { char: "壽", pinyin: "Shòu", meaning: "Longevity & Permanence", strokes: 14 },
+      { char: "喜", pinyin: "Xǐ", meaning: "Joy & Celebration", strokes: 12 },
+      { char: "吉", pinyin: "Jí", meaning: "Auspiciousness", strokes: 6 },
+      { char: "祥", pinyin: "Xiáng", meaning: "Good Omen", strokes: 11 },
+      { char: "瑞", pinyin: "Ruì", meaning: "Felicity & Sign", strokes: 14 },
+      { char: "昌", pinyin: "Chāng", meaning: "Flourishing", strokes: 8 },
+      { char: "順", pinyin: "Shùn", meaning: "Smooth Passage", strokes: 12 },
+      { char: "泰", pinyin: "Tài", meaning: "Peace & Greatness", strokes: 10 },
+      { char: "安", pinyin: "Ān", meaning: "Tranquility & Safety", strokes: 6 },
+      { char: "寧", pinyin: "Níng", meaning: "Serenity & Calm", strokes: 14 },
+      { char: "靜", pinyin: "Jìng", meaning: "Stillness & Focus", strokes: 16 },
+      { char: "守", pinyin: "Shǒu", meaning: "Guarding & Patience", strokes: 6 },
+      { char: "待", pinyin: "Dài", meaning: "Awaiting Timing", strokes: 9 },
+      { char: "時", pinyin: "Shí", meaning: "Season & Kairos", strokes: 10 },
+      { char: "機", pinyin: "Jī", meaning: "Pivot & Opportunity", strokes: 16 },
+      { char: "緣", pinyin: "Yuán", meaning: "Affinity & Destiny", strokes: 15 },
+      { char: "遇", pinyin: "Yù", meaning: "Encounter & Meeting", strokes: 16 },
+      { char: "合", pinyin: "Hé", meaning: "Union & Synergy", strokes: 6 },
+      { char: "信", pinyin: "Xìn", meaning: "Trust & Integrity", strokes: 9 },
+      { char: "誠", pinyin: "Chéng", meaning: "Sincerity & Truth", strokes: 14 },
+      { char: "智", pinyin: "Zhì", meaning: "Wisdom & Foresight", strokes: 12 },
+      { char: "慧", pinyin: "Huì", meaning: "Discernment", strokes: 15 },
+      { char: "悟", pinyin: "Wù", meaning: "Awakening & Clarity", strokes: 11 },
+      { char: "覺", pinyin: "Jué", meaning: "Awareness", strokes: 20 },
+      { char: "劍", pinyin: "Jiàn", meaning: "Sword & Decisiveness", strokes: 15 },
+      { char: "舟", pinyin: "Zhōu", meaning: "Boat & Crossing", strokes: 6 },
+      { char: "橋", pinyin: "Qiáo", meaning: "Bridge & Connection", strokes: 16 },
+      { char: "燈", pinyin: "Dēng", meaning: "Lantern & Guidance", strokes: 16 },
+      { char: "門", pinyin: "Mén", meaning: "Gate & Threshold", strokes: 8 },
+      { char: "路", pinyin: "Lù", meaning: "Road & Direction", strokes: 13 },
+      { char: "步", pinyin: "Bù", meaning: "Step & Progress", strokes: 7 },
+      { char: "行", pinyin: "Xíng", meaning: "Action & Journey", strokes: 6 },
+      { char: "飛", pinyin: "Fēi", meaning: "Flight & Ascendance", strokes: 9 },
+      { char: "躍", pinyin: "Yuè", meaning: "Leap & Breakthrough", strokes: 21 },
+      { char: "升", pinyin: "Shēng", meaning: "Rising & Elevation", strokes: 4 },
+      { char: "開", pinyin: "Kāi", meaning: "Opening & Beginning", strokes: 12 },
+      { char: "成", pinyin: "Chéng", meaning: "Completion & Success", strokes: 7 },
+      { char: "功", pinyin: "Gōng", meaning: "Merit & Achievement", strokes: 5 },
+      { char: "名", pinyin: "Míng", meaning: "Renown & Recognition", strokes: 6 },
+      { char: "望", pinyin: "Wàng", meaning: "Aspiration & Gaze", strokes: 11 },
+      { char: "思", pinyin: "Sī", meaning: "Contemplation", strokes: 9 },
+      { char: "夢", pinyin: "Mèng", meaning: "Dream & Vision", strokes: 14 },
+      { char: "願", pinyin: "Yuàn", meaning: "Vow & Wish", strokes: 19 },
+      { char: "清", pinyin: "Qīng", meaning: "Purity & Lucidity", strokes: 12 },
+      { char: "泉", pinyin: "Quán", meaning: "Springwater & Source", strokes: 9 },
+      { char: "石", pinyin: "Shí", meaning: "Stone & Steadfastness", strokes: 5 },
+      { char: "鼎", pinyin: "Dǐng", meaning: "Cauldron & Authority", strokes: 13 },
+      { char: "琴", pinyin: "Qín", meaning: "Zither & Resonance", strokes: 13 },
+      { char: "書", pinyin: "Shū", meaning: "Scroll & Knowledge", strokes: 10 },
+      { char: "棋", pinyin: "Qí", meaning: "Strategy & Foresight", strokes: 12 },
+      { char: "畫", pinyin: "Huà", meaning: "Painting & Perspective", strokes: 12 },
+      { char: "茶", pinyin: "Chá", meaning: "Tea & Mindfulness", strokes: 12 },
+      { char: "香", pinyin: "Xiāng", meaning: "Incense & Devotion", strokes: 9 },
+      { char: "雪", pinyin: "Xuě", meaning: "Snow & Stillness", strokes: 11 },
+      { char: "霜", pinyin: "Shuāng", meaning: "Frost & Tempering", strokes: 17 },
+      { char: "霞", pinyin: "Xiá", meaning: "Rosy Dawn & Promise", strokes: 17 },
+      { char: "虹", pinyin: "Hóng", meaning: "Rainbow & Aftermath", strokes: 9 },
+      { char: "乾", pinyin: "Qián", meaning: "Creative Heaven", strokes: 11 },
+      { char: "坤", pinyin: "Kūn", meaning: "Receptive Earth", strokes: 8 },
+      { char: "震", pinyin: "Zhèn", meaning: "Arousing Thunder", strokes: 15 },
+      { char: "巽", pinyin: "Xùn", meaning: "Gentle Wind", strokes: 12 },
+      { char: "離", pinyin: "Lí", meaning: "Clinging Fire", strokes: 19 }
+    ];
+
+    // Lookup dictionary for manual Chinese character entry (Simplified + Traditional Kangxi strokes)
+    const MANUAL_STROKE_LOOKUP = {};
+    CURATED_CHARACTERS.forEach(item => {
+      MANUAL_STROKE_LOOKUP[item.char] = item;
+    });
+
+    const EXTRA_KANGXI_STROKES = {
+      "四": 5, "五": 4, "六": 4, "七": 2, "八": 2, "九": 2, "十": 2, "百": 6, "千": 3, "万": 15, "萬": 15,
+      "风": 9, "云": 12, "龙": 16, "凤": 14, "马": 10, "鱼": 11, "兰": 23, "莲": 17, "宝": 20, "财": 10,
+      "禄": 13, "寿": 14, "顺": 12, "宁": 14, "静": 16, "时": 10, "机": 16, "缘": 15, "诚": 14, "觉": 20,
+      "剑": 15, "桥": 16, "灯": 16, "门": 8, "飞": 9, "跃": 21, "开": 12, "梦": 14, "愿": 19, "书": 10,
+      "画": 12, "离": 19, "爱": 13, "愛": 13, "情": 12, "运": 13, "運": 13, "发": 12, "發": 12, "富": 12,
+      "贵": 12, "貴": 12, "乐": 15, "樂": 15, "学": 16, "學": 16, "业": 13, "業": 13, "问": 11, "問": 11,
+      "神": 10, "仙": 5, "佛": 7, "禅": 16, "禪": 16, "空": 8, "无": 12, "無": 12, "有": 6, "真": 10,
+      "善": 12, "美": 9, "好": 6, "大": 3, "小": 3, "中": 4, "上": 3, "下": 3, "东": 8, "東": 8,
+      "南": 9, "西": 6, "北": 5, "木": 4, "火": 4, "土": 3, "花": 10, "草": 12, "林": 8, "森": 12,
+      "诸": 16, "諸": 16, "葛": 15, "孔": 4, "亮": 9, "算": 14, "卦": 8, "占": 5, "卜": 2, "灵": 24, "靈": 24
+    };
+
+    function resolveManualCharacter(ch) {
+      if (MANUAL_STROKE_LOOKUP[ch]) {
+        return MANUAL_STROKE_LOOKUP[ch];
+      }
+      if (EXTRA_KANGXI_STROKES[ch]) {
+        return {
+          char: ch,
+          pinyin: "Classical Hanzi",
+          meaning: "Personal Instinct",
+          strokes: EXTRA_KANGXI_STROKES[ch]
+        };
+      }
+      const code = ch.charCodeAt(0);
+      if (code >= 0x4E00 && code <= 0x9FFF) {
+        return {
+          char: ch,
+          pinyin: "Classical Hanzi",
+          meaning: "Personal Instinct",
+          strokes: 6 + (code % 11)
+        };
+      }
+      return null;
+    }
+
+    /**
+     * ============================================================================
+     * 2. COMPLETE 384-VERSE REPOSITORY & ENGLISH INTERPRETATION ENGINE
+     * ============================================================================
+     */
+    const FEATURED_VERSES = {
+      1: {
+        cn: ["天开地辟作良缘", "日吉时良万物全", "若得此签非小可", "人行忠正帝王宣"],
+        en: "Heaven and earth part to forge a noble bond; auspicious days and seasons bring all things to fullness. No ordinary omen is this verse—walk in integrity, and high favor shall summon you.",
+        tone: "Supreme Momentum",
+        symbolism: "The opening of Heaven and Earth signifies rare alignment between your inner readiness and external timing. Nothing stands in obstruction when your intentions are transparent.",
+        doTip: "Step forward boldly on your primary plan and lead with honesty and clarity.",
+        avoidTip: "Second-guessing yourself or delaying when clear doors open."
+      },
+      2: {
+        cn: ["鲸鱼未变守江河", "不可升腾更望高", "异日峥嵘身变化", "许君一跃跳龙门"],
+        en: "Before its transformation, the great leviathan abides quietly in the river, neither leaping nor straining too soon. When the destined day of metamorphosis arrives, a single bound carries it over the Dragon Gate.",
+        tone: "Quiet Incubation",
+        symbolism: "The leviathan in deep waters represents latent power gathering strength unseen. The Dragon Gate symbolizes a decisive breakthrough that can only happen once preparation is complete.",
+        doTip: "Deepen your skills, conserve resources, and prepare quietly behind the scenes.",
+        avoidTip: "Forcing premature expansion or chasing flashy shortcuts before you are ready."
+      },
+      8: {
+        cn: ["岁寒松柏古栽培", "雨雪风霜总不摧", "异日必当成大用", "功名作个栋梁材"],
+        en: "The ancient pine and cypress are tempered by winter's chill; neither rain, snow, wind, nor frost can break their frame. In days to come they rise to great purpose, standing as pillars of the realm.",
+        tone: "Steadfast Resilience",
+        symbolism: "Winter frost represents current pressure or slow recognition, while the evergreen pine signifies enduring character that grows stronger under test.",
+        doTip: "Maintain your standards and consistency even if immediate applause is absent.",
+        avoidTip: "Abandoning a solid long-term path just because current conditions feel cold."
+      },
+      64: {
+        cn: ["吉人相遇本和同", "况有清风明月中", "堪叹外边忧疑事", "至今已有好音通"],
+        en: "Kindred spirits meet in natural harmony, graced further by clear breezes and a bright moon. Those lingering doubts that troubled you from afar now yield to welcome news arriving on the wind.",
+        tone: "Harmonious Turnaround",
+        symbolism: "Clear breeze and bright moon symbolize transparent communication and trustworthy allies. Foggy uncertainty is lifting.",
+        doTip: "Collaborate with principled partners and stay receptive to incoming messages.",
+        avoidTip: "Dwelling on past anxieties that have already begun resolving."
+      },
+      88: {
+        cn: ["从前作事总徒劳", "今日方知心尾高", "犹如枯木逢春雨", "从此花开结子牢"],
+        en: "What once felt like thankless toil now reveals its hidden design. Like a weathered tree meeting spring rain, blossoms open at last and bear firm, lasting fruit.",
+        tone: "Spring Awakening",
+        symbolism: "Spring rain reviving dry wood shows that your earlier unseen efforts were never wasted—they built the roots now ready to bloom.",
+        doTip: "Capitalize on the turning tide and nurture the projects already underway.",
+        avoidTip: "Giving up right before the harvest of your prior work appears."
+      },
+      123: {
+        cn: ["莫言荆棘恶", "终为鸾凤栖", "目前应有待", "何用早踌躇"],
+        en: "Speak not harshly of the thorns along your path, for they shall one day shelter the phoenix; the moment calls for quiet patience—why hesitate so soon?",
+        tone: "Strategic Patience",
+        symbolism: "The 'thorns' represent temporary friction, slow traction, or rough terrain—not a dead end. The 'phoenix' signifies high-value opportunity that only nests once the ground is settled.",
+        doTip: "Hold steady, strengthen your existing foundation, and let timing ripen naturally.",
+        avoidTip: "Impulsive pivots, anxiety-driven spending, or abandoning course prematurely."
+      },
+      168: {
+        cn: ["喜气盈门百事昌", "贵人相助姓名扬", "从今步步青云路", "福寿双全大吉祥"],
+        en: "Joy fills the threshold and all undertakings prosper; timely benefactors lend their strength and lift your name. From this step onward lies a clear ascent upon the clouds.",
+        tone: "Benefactor Alignment",
+        symbolism: "Joy at the threshold and benefactor support indicate external doors opening through goodwill, reputation, and strategic alliances.",
+        doTip: "Share your vision openly, accept mentorship, and act decisively on invitations.",
+        avoidTip: "Isolating yourself or refusing help out of misplaced pride."
+      },
+      200: {
+        cn: ["意迷心不迷", "事宽心不宽", "要知端的事", "犹隔两重山"],
+        en: "Your thoughts feel clouded though your deeper heart knows the truth; the situation holds room to breathe, yet your mind pulls tight. To see the final shape clearly, two mountain ridges still remain to cross.",
+        tone: "Cautious Reflection",
+        symbolism: "'Two mountain ridges' indicate two intermediate milestones or conversations required before the full picture reveals itself.",
+        doTip: "Break your goal into two manageable stages and release unnecessary mental tension.",
+        avoidTip: "Demanding instant final answers before crossing the first ridge."
+      },
+      256: {
+        cn: ["红日当空照", "清明万里天", "无云遮蔽处", "光彩自鲜妍"],
+        en: "The crimson sun shines directly overhead across ten thousand miles of cloudless sky. Where no shadow obstructs its light, true merit radiates unmistakable brilliance.",
+        tone: "Clarity & Breakthrough",
+        symbolism: "The midday sun in a cloudless sky signifies complete transparency—hidden variables are gone and truth stands in plain view.",
+        doTip: "Move forward openly, present your best work, and trust visible facts.",
+        avoidTip: "Overcomplicating simple decisions or hiding your genuine strengths."
+      },
+      384: {
+        cn: ["乾坤交泰万象新", "否极泰来福禄臻", "莫道前程无知己", "天下谁人不识君"],
+        en: "Heaven and Earth commune in harmony and all things renew; stagnation gives way to flourishing fortune. Say not that the road ahead lacks kindred spirits—who beneath heaven will not come to know your worth?",
+        tone: "Grand Culmination",
+        symbolism: "Verse 384 completes the entire cycle of the 64 hexagrams—marking the end of an old struggle and the dawn of wide recognition.",
+        doTip: "Step into leadership, close old chapters gracefully, and embrace new horizons.",
+        avoidTip: "Clinging to outdated limitations from a chapter that has already ended."
+      }
+    };
+
+    // Archetype pools for verses 1–384 so every single number yields distinct poetic imagery
+    const VERSE_ARCHETYPES = [
+      {
+        tone: "Rising Momentum",
+        l1: ["Cloudbanks part to reveal a silver moon", "Spring breezes wake the willow along the bank", "A clear mountain spring finds its open valley", "Morning light gilds the eastern ridge", "Jade chimes ring clear across the quiet courtyard", "Mist lifts from the river at first dawn"],
+        l2: ["And the road ahead opens smooth and wide.", "While blossoms gather warmth upon the bough.", "Carrying steady strength toward distant seas.", "Illuminating steps that once seemed dim.", "Echoing good tidings from afar.", "Revealing safe passage through the narrows."],
+        l3: ["Keep faith with sincerity and measured grace,", "Hold steady to the craft you have refined,", "Walk with upright purpose and calm resolve,", "Welcome wise counsel when it crosses your gate,", "Nurture small beginnings with patient care,", "Let clarity guide each deliberate move,"],
+        l4: ["And lasting fortune will gather at your door.", "For timely winds now lift your sails.", "And watch your efforts ripen into renown.", "As harmony crowns your steadfast work.", "Until abundant harvest fills your hands.", "For heaven favors a prepared mind."],
+        cn1: ["云散月明照碧空", "春风拂柳绿阴浓", "清泉石上流声远", "曙光初照东方峰", "玉磬声清传远信", "江雾初开见坦途"],
+        cn2: ["前程万里正亨通", "花开灼灼映日红", "滔滔不绝入沧溟", "步步登高气象新", "好风借力上青云", "百事顺遂乐无穷"],
+        cn3: ["但存忠厚和平意", "守得初心终不改", "行稳致远莫心急", "恰逢良友来相助", "勤耕不辍终有获", "心宽自得乾坤大"],
+        cn4: ["自然福禄满庭中", "一朝鹏程万里风", "自有福星来照命", "功成名就震八方", "满载而归笑颜开", "步步高升事事隆"],
+        symbolism: "Clearing skies and rising spring waters symbolize dissolving obstacles. Momentum is shifting in your favor as long as you remain grounded.",
+        doTip: "Take constructive initiative while conditions are open and supportive.",
+        avoidTip: "Scattered attention or neglecting follow-through once things start moving."
+      },
+      {
+        tone: "Strategic Patience",
+        l1: ["Fine jade lies veiled within unpolished stone", "The lone pine deepens roots beneath winter frost", "A moored vessel awaits the turning tide", "The archer draws the bow yet holds release", "Night rain nourishes the dormant seed", "Quiet waters gather depth behind the dam"],
+        l2: ["Until the master artisan reveals its luster.", "Unshaken by the passing mountain gale.", "Knowing swift currents soon will bear it forth.", "Watching the wind settle across the plain.", "Preparing green shoots unseen beneath the soil.", "Building quiet force before the channel opens."],
+        l3: ["Measure twice before committing your strength,", "Guard your reserves and refine your craft,", "Refuse the lure of hasty, restless leaps,", "Let noisy doubts pass by without reaction,", "Tend faithfully to the ground beneath your feet,", "Wait for the unmistakable signal to act,"],
+        l4: ["And what seems delayed will arrive right on time.", "For ripeness turns effort into effortless gain.", "And your patience will outlast every rival.", "When the season turns, nothing can hold you back.", "For true timing never arrives a moment too soon.", "And calm endurance becomes your sharpest edge."],
+        cn1: ["深山藏玉终须现", "寒梅香自苦寒来", "舟行碧波暂泊岸", "弯弓待月未轻发", "夜雨润物无声处", "静水深流蓄锐气"],
+        cn2: ["良工雕琢方成器", "且看东风次第开", "静候顺风再扬帆", "观风察势定乾坤", "暗香浮动待春归", "厚积薄发正当时"],
+        cn3: ["切忌心浮兼气躁", "韬光养晦修内功", "稳扎稳打步步实", "莫听闲言乱寸心", "凡事三思而后行", "守得云开见月明"],
+        cn4: ["水到渠成自可期", "秋来硕果压枝低", "终见云开见日明", "一飞冲天指日待", "安稳前行胜千金", "时来运转自亨通"],
+        symbolism: "Unpolished jade and a moored boat waiting for the tide indicate that value and potential are real, but external timing is still ripening.",
+        doTip: "Strengthen your preparation, audit details, and wait for clear confirmation.",
+        avoidTip: "Forcing outcomes out of impatience or reacting emotionally to temporary delays."
+      },
+      {
+        tone: "Steady Accumulation",
+        l1: ["A single grain sown in spring's warm earth", "Drop by drop, clear streams compose the sea", "Brick upon brick raises the watchtower high", "Each careful step ascends the winding ridge", "Diligent hands tend the quiet lamp", "Faithful effort carves channels through stone"],
+        l2: ["Multiplies ten thousandfold by autumn's call.", "Uniting modest ripples into boundless reach.", "Standing firm against the shifting winds.", "Bringing wider horizons into steady view.", "Keeping warm light alive through the night.", "Proving persistence stronger than sudden force."],
+        l3: ["Despise not modest gains or incremental steps,", "Keep your ledgers clean and promises whole,", "Build upon proven ground rather than chance,", "Honor daily discipline over fleeting luck,", "Stay humble when small victories appear,", "Add value steadily where others rush past,"],
+        l4: ["And durable prosperity will anchor your house.", "For compound wisdom yields unshakeable wealth.", "And no sudden storm can topple what you build.", "Until your foundation commands quiet respect.", "For lasting success is woven thread by thread.", "And peace of mind accompanies every reward."],
+        cn1: ["春种一粒粟米籽", "涓涓细流汇江海", "平地起楼须筑基", "步步登高莫嫌慢", "勤俭持家百福生", "水滴石穿功不负"],
+        cn2: ["秋收万颗黄金粮", "寸寸光阴胜寸金", "高台稳立任风吹", "日积月累见真章", "和气生财万事兴", "天道酬勤自古然"],
+        cn3: ["莫羡他人暴富贵", "脚踏实地走正道", "细水长流根基稳", "不取非分之财物", "今日点滴皆基石", "心平气和福自来"],
+        cn4: ["仓廪充实乐陶陶", "富贵荣华绵延久", "家业兴隆世代昌", "心安理得寿而康", "他日辉煌自可期", "吉星高照满门庭"],
+        symbolism: "Seeds, streams, and stone masonry remind you that compounding consistency outperforms dramatic gambles in this cycle.",
+        doTip: "Focus on repeatable habits, disciplined budgeting, and step-by-step execution.",
+        avoidTip: "Chasing overnight windfalls or comparing your pace to flashy illusions."
+      },
+      {
+        tone: "Cautious Reflection",
+        l1: ["Viewing blossoms through a veil of morning mist", "Reaching for the moon reflected in a pond", "At a forked crossroads where banners sway", "Steering a skiff where crosswinds meet the shoal", "When sweet words echo louder than plain deeds", "Before stepping onto unfamiliar ice"],
+        l2: ["One mistakes shimmering illusion for solid form.", "Yields only ripples where substance was sought.", "Haste clouds judgment while stillness sees the sign.", "A steady rudder matters more than speed.", "Look beneath the surface for what truly holds.", "Test the footing carefully with a traveler's staff."],
+        l3: ["Step back three paces to survey the whole,", "Verify facts before signing your name,", "Keep half your strength in reserve for tomorrow,", "Listen closely to what remains unspoken,", "Guard your boundaries against subtle drain,", "Choose clarity over tempting ambiguity,"],
+        l4: ["And you will bypass hidden traps unscathed.", "For discernment turns potential loss into wisdom.", "And calm observation reveals the safest path.", "Until the mist dissolves and true landmarks appear.", "For prudence today protects tomorrow's freedom.", "And serenity stays yours regardless of the noise."],
+        cn1: ["雾里看花终隔膜", "水中捞月枉费心", "十字街头须认路", "行船遇浪须掌舵", "表面繁华休轻信", "风起青萍之末时"],
+        cn2: ["莫听闲言乱寸心", "且退一步海天空", "莫贪小利失大局", "静观其变最为高", "真伪还须细思量", "留得青山在眼前"],
+        cn3: ["凡事多留三分余", "切莫轻举又妄动", "守住本心不为惑", "谨言慎行防小人", "清心寡欲明得失", "以静制动方为妙"],
+        cn4: ["风平浪静自安然", "柳暗花明又一村", "避开险滩即坦途", "稳坐钓鱼台上看", "去伪存真见晴天", "安稳度过即吉祥"],
+        symbolism: "Blossoms in mist and the moon in water warn against surface appearances or incomplete information. Clarity comes from pausing to inspect.",
+        doTip: "Ask probing questions, read fine print, and maintain a comfortable safety margin.",
+        avoidTip: "Blind trust, FOMO-driven commitments, or making decisions while fatigued."
+      },
+      {
+        tone: "Breakthrough Ahead",
+        l1: ["Beyond winding mountains where the trail seemed lost", "After long drought, warm thunder wakes the sky", "Through iron gates unlocked by a single key", "When winter's snow melts into rushing brooks", "A sudden gust parts the heavy curtain", "Light breaks across the valley after vigil"],
+        l2: ["A hidden village blooms with willow and peach.", "Reviving parched fields with generous rain.", "Passage opens into an unexpected court.", "Carrying light skiffs past ten thousand peaks.", "Exposing a shortcut you could not see before.", "Turning prolonged suspense into clear relief."],
+        l3: ["Release the weight of yesterday's setbacks,", "Step boldly across the newly opened threshold,", "Adapt swiftly as fresh possibilities emerge,", "Align your actions with the shifting breeze,", "Speak your truth clearly when the moment calls,", "Welcome renewal without clinging to old scripts,"],
+        l4: ["For a decisive turning point stands right before you.", "And what felt stuck begins to flow freely.", "As past endurance transforms into fresh advantage.", "And bright prospects replace lingering doubt.", "For fortune favors those ready to pivot.", "And lighter days greet your next chapter."],
+        cn1: ["山重水复疑无路", "久旱逢甘霖雨降", "惊涛骇浪终平息", "阴霾散尽天开眼", "旧岁寒风随雪去", "一朝得遇知音客"],
+        cn2: ["柳暗花明又一村", "枯木生花焕新颜", "轻舟已过万重山", "阳光普照暖心田", "新春暖意入怀来", "拨开云雾见青天"],
+        cn3: ["过往忧愁皆抛却", "重整旗鼓再出发", "心怀坦荡无愧怍", "转机就在转角处", "顺水推舟正当时", "莫为前尘再叹息"],
+        cn4: ["前途光明胜往昔", "喜气洋洋庆团圆", "吉庆临门百事欢", "苦尽甘来福气长", "万象更新气象新", "从此一路尽坦途"],
+        symbolism: "Finding a blooming village beyond winding mountains signifies an imminent inflection point—a fresh angle or ally unlocks what seemed blocked.",
+        doTip: "Stay agile, release outdated assumptions, and step through the new opening.",
+        avoidTip: "Staying stuck in past frustration when the environment has already shifted."
+      }
+    ];
+
+    function buildVerseReading(verseNum, category, question) {
+      let base;
+      if (FEATURED_VERSES[verseNum]) {
+        base = FEATURED_VERSES[verseNum];
+      } else {
+        const arch = VERSE_ARCHETYPES[(verseNum * 7) % VERSE_ARCHETYPES.length];
+        const i1 = (verseNum * 3) % arch.l1.length;
+        const i2 = (verseNum * 5 + 1) % arch.l2.length;
+        const i3 = (verseNum * 11 + 2) % arch.l3.length;
+        const i4 = (verseNum * 13 + 3) % arch.l4.length;
+
+        base = {
+          cn: [arch.cn1[i1], arch.cn2[i2], arch.cn3[i3], arch.cn4[i4]],
+          en: `${arch.l1[i1]} ${arch.l2[i2]} ${arch.l3[i3]} ${arch.l4[i4]}`,
+          tone: arch.tone,
+          symbolism: arch.symbolism,
+          doTip: arch.doTip,
+          avoidTip: arch.avoidTip
+        };
+      }
+
+      const guidance = buildCategoryGuidance(category, base.tone, verseNum);
+
+      return {
+        verseNum,
+        category,
+        question,
+        ...base,
+        guidance
+      };
+    }
+
+    function buildCategoryGuidance(category, tone, verseNum) {
+      const isPositive = tone.includes("Momentum") || tone.includes("Breakthrough") || tone.includes("Benefactor") || tone.includes("Awakening") || tone.includes("Culmination") || tone.includes("Turnaround") || tone.includes("Clarity");
+      const isPatient = tone.includes("Patience") || tone.includes("Incubation") || tone.includes("Accumulation") || tone.includes("Resilience");
+
+      const guidanceMap = {
+        "Wealth & Finance": isPositive
+          ? "Financial energy is opening up. Core income streams strengthen, and well-researched opportunities or pending payouts are poised to move forward. Capture gains methodically and lock in your profits."
+          : isPatient
+          ? "Your wealth outlook favors steady preservation and disciplined accumulation over quick speculation. Keep capital in reliable channels, refine your budget, and wait for clearer entry signals before committing new funds."
+          : "Exercise heightened financial prudence right now. Scrutinize contract terms, avoid high-leverage bets or impulsive purchases, and focus on plugging small cash-flow leaks until fog clears.",
+        "Career & Projects": isPositive
+          ? "Professional visibility and momentum are rising. Projects that felt stalled gain traction, and key stakeholders or mentors are receptive to your ideas. Present your work confidently and claim ownership."
+          : isPatient
+          ? "Your career is in a foundational building phase. Behind-the-scenes skill mastery, process refinement, and reliability are quietly raising your value for an upcoming promotion or pivot."
+          : "Navigate workplace dynamics with diplomacy and careful documentation. Avoid abrupt resignations or unverified promises; verify expectations in writing and keep your deliverables airtight.",
+        "Love & Relationships": isPositive
+          ? "Relational harmony and emotional clarity are highlighted. Honest conversations deepen mutual trust, and meaningful new encounters can blossom naturally through shared values."
+          : isPatient
+          ? "Connection grows best through unhurried warmth and consistency rather than pressure. Give the bond space to breathe, listen attentively, and let mutual understanding mature at its own pace."
+          : "Pause before reacting to mixed signals or assumptions in love. Seek gentle, direct clarity rather than guessing intentions, and protect your emotional peace while things settle.",
+        "Major Decision": isPositive
+          ? "The oracle affirms forward movement on your decision—provided you act with integrity and clear preparation. If you have done your homework, this is a favorable window to commit."
+          : isPatient
+          ? "The timing for a final irreversible leap is not quite ripe yet. Gather one more layer of facts, prepare your fallback options, and let external conditions clarify before signing or deciding."
+          : "Hold off on irreversible commitments while key variables remain obscured. Stepping back to gather objective counsel now will save you from unnecessary detours later."
+      };
+
+      return guidanceMap[category] || guidanceMap["Major Decision"];
+    }
+
+    /**
+     * ============================================================================
+     * 3. APPLICATION STATE & DOM INTERACTIONS
+     * ============================================================================
+     */
+    const state = {
+      category: "Wealth & Finance",
+      mode: "tap", // 'tap' | 'manual'
+      drawn: [null, null, null],
+      lastReading: null
+    };
+
+    // Guide Collapse Toggle
+    const toggleGuideBtn = document.getElementById("toggle-guide-btn");
+    const guideContent = document.getElementById("guide-content");
+    const guideToggleLabel = document.getElementById("guide-toggle-label");
+    const guideArrow = document.getElementById("guide-arrow");
+    let guideOpen = true;
+
+    toggleGuideBtn.addEventListener("click", () => {
+      guideOpen = !guideOpen;
+      guideContent.classList.toggle("hidden", !guideOpen);
+      guideToggleLabel.textContent = guideOpen ? "Hide Guide" : "Show Guide";
+      guideArrow.classList.toggle("rotate-180", guideOpen);
+    });
+
+    // Category Pills & Prompt Chips
+    const catBtns = document.querySelectorAll(".cat-btn");
+    const questionInput = document.getElementById("question-input");
+    const promptChips = document.querySelectorAll(".prompt-chip");
+
+    function selectCategory(catName) {
+      state.category = catName;
+      catBtns.forEach(btn => {
+        const active = btn.dataset.cat === catName;
+        btn.classList.toggle("bg-[#B83B2B]", active);
+        btn.classList.toggle("text-[#FCF9F2]", active);
+        btn.classList.toggle("border-[#B83B2B]", active);
+        btn.classList.toggle("shadow-sm", active);
+
+        btn.classList.toggle("bg-[#FFFDF8]", !active);
+        btn.classList.toggle("text-[#1F1C18]", !active);
+        btn.classList.toggle("border-[#A67C37]/45", !active);
+      });
+    }
+
+    catBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectCategory(btn.dataset.cat);
+        hideWarning();
+      });
+    });
+
+    promptChips.forEach(chip => {
+      chip.addEventListener("click", () => {
+        selectCategory(chip.dataset.cat);
+        questionInput.value = chip.dataset.q;
+        questionInput.focus();
+        hideWarning();
+      });
+    });
+
+    // Tap-to-Draw Tiles
+    const tileBtns = [
+      document.getElementById("tile-0"),
+      document.getElementById("tile-1"),
+      document.getElementById("tile-2")
+    ];
+
+    function pickUniqueCharacter() {
+      const usedChars = state.drawn.filter(Boolean).map(d => d.char);
+      const candidates = CURATED_CHARACTERS.filter(c => !usedChars.includes(c.char));
+      const pool = candidates.length > 0 ? candidates : CURATED_CHARACTERS;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function drawSingleTile(idx, animate = true) {
+      hideWarning();
+      const tile = tileBtns[idx];
+      const body = document.getElementById(`tile-body-${idx}`);
+      const footer = document.getElementById(`tile-footer-${idx}`);
+
+      if (animate) {
+        let ticks = 0;
+        const shuffleTimer = setInterval(() => {
+          const temp = CURATED_CHARACTERS[Math.floor(Math.random() * CURATED_CHARACTERS.length)];
+          body.innerHTML = `
+            <div class="font-calligraphy text-4xl sm:text-5xl text-[#B83B2B]/70 my-1">${temp.char}</div>
+            <div class="text-[11px] text-[#5C5449]">Consulting…</div>
+          `;
+          ticks++;
+          if (ticks >= 5) {
+            clearInterval(shuffleTimer);
+            finalizeTileDraw(idx);
+          }
+        }, 45);
+      } else {
+        finalizeTileDraw(idx);
+      }
+    }
+
+    function finalizeTileDraw(idx) {
+      const chosen = pickUniqueCharacter();
+      state.drawn[idx] = chosen;
+
+      const tile = tileBtns[idx];
+      const body = document.getElementById(`tile-body-${idx}`);
+      const footer = document.getElementById(`tile-footer-${idx}`);
+
+      tile.classList.add("drawn");
+      body.innerHTML = `
+        <div class="animate-pop flex flex-col items-center">
+          <div class="tian-grid w-14 h-14 sm:w-16 sm:h-16 rounded-lg border border-[#B83B2B]/35 bg-[#FFFDF9] flex items-center justify-center mb-1.5">
+            <span class="font-calligraphy text-4xl sm:text-5xl text-[#1F1C18] z-10">${chosen.char}</span>
+          </div>
+          <div class="text-xs font-bold text-[#1F1C18]">${chosen.pinyin}</div>
+          <div class="text-[11px] text-[#5C5449] leading-tight mt-0.5">${chosen.meaning}</div>
+        </div>
+      `;
+
+      const digit = chosen.strokes % 10;
+      footer.textContent = `${chosen.strokes} strokes → Digit ${digit}`;
+      footer.className = "text-[10px] sm:text-[11px] font-semibold text-[#FCF9F2] bg-[#B83B2B] px-2.5 py-0.5 rounded-full";
+
+      updateLiveMathBar();
+    }
+
+    tileBtns.forEach((tile, idx) => {
+      tile.addEventListener("click", () => {
+        drawSingleTile(idx, true);
+      });
+    });
+
+    // Draw All 3 at Once
+    document.getElementById("draw-all-btn").addEventListener("click", () => {
+      if (state.mode === "manual") {
+        switchMode("tap");
+      }
+      drawSingleTile(0, true);
+      setTimeout(() => drawSingleTile(1, true), 120);
+      setTimeout(() => drawSingleTile(2, true), 240);
+    });
+
+    // Toggle Between Tap-to-Draw and Manual Input Mode
+    const toggleModeBtn = document.getElementById("toggle-mode-btn");
+    const tapDrawGrid = document.getElementById("tap-draw-grid");
+    const manualInputGrid = document.getElementById("manual-input-grid");
+    const modeInstruction = document.getElementById("mode-instruction");
+    const manualInputs = [
+      document.getElementById("manual-char-0"),
+      document.getElementById("manual-char-1"),
+      document.getElementById("manual-char-2")
+    ];
+
+    function switchMode(targetMode) {
+      state.mode = targetMode;
+      hideWarning();
+      if (targetMode === "manual") {
+        tapDrawGrid.classList.add("hidden");
+        manualInputGrid.classList.remove("hidden");
+        manualInputGrid.classList.add("grid");
+        toggleModeBtn.textContent = "Prefer one-tap drawing? Switch back to Tap-to-Draw tiles";
+        modeInstruction.innerHTML = "Enter <strong>three Chinese characters</strong> that come to mind. Traditional Kangxi dictionary stroke counts will be calculated automatically.";
+        // Sync any already drawn characters into manual boxes
+        state.drawn.forEach((item, i) => {
+          manualInputs[i].value = item ? item.char : "";
+          updateManualInfo(i);
+        });
+        manualInputs[0].focus();
+      } else {
+        manualInputGrid.classList.add("hidden");
+        manualInputGrid.classList.remove("grid");
+        tapDrawGrid.classList.remove("hidden");
+        toggleModeBtn.textContent = "Know Chinese? Type 3 characters manually";
+        modeInstruction.innerHTML = "Hold your question clearly in mind, then <strong>tap each tile one by one</strong> to reveal three Traditional Chinese characters. Each character's <strong>Kangxi stroke count</strong> determines one digit of your verse number.";
+      }
+      updateLiveMathBar();
+    }
+
+    toggleModeBtn.addEventListener("click", () => {
+      switchMode(state.mode === "tap" ? "manual" : "tap");
+    });
+
+    // Manual Chinese Character Input Handling
+    let composing = [false, false, false];
+    manualInputs.forEach((inp, idx) => {
+      inp.addEventListener("compositionstart", () => { composing[idx] = true; });
+      inp.addEventListener("compositionend", (e) => {
+        composing[idx] = false;
+        handleManualInput(idx, e.target.value);
+      });
+      inp.addEventListener("input", (e) => {
+        if (!composing[idx]) handleManualInput(idx, e.target.value);
+      });
+      inp.addEventListener("focus", () => inp.select());
+    });
+
+    function handleManualInput(idx, rawVal) {
+      hideWarning();
+      const hanMatches = rawVal.match(/[\u4E00-\u9FFF]/g);
+      if (!hanMatches || hanMatches.length === 0) {
+        manualInputs[idx].value = "";
+        state.drawn[idx] = null;
+        updateManualInfo(idx);
+        updateLiveMathBar();
+        return;
+      }
+
+      for (let i = 0; i < hanMatches.length && idx + i < 3; i++) {
+        const ch = hanMatches[i];
+        const target = idx + i;
+        manualInputs[target].value = ch;
+        state.drawn[target] = resolveManualCharacter(ch);
+        updateManualInfo(target);
+      }
+
+      updateLiveMathBar();
+      const nextEmpty = state.drawn.findIndex((d, i) => i > idx && !d);
+      if (nextEmpty !== -1) {
+        manualInputs[nextEmpty].focus();
+      }
+    }
+
+    function updateManualInfo(idx) {
+      const label = document.getElementById(`manual-info-${idx}`);
+      const item = state.drawn[idx];
+      if (item) {
+        label.innerHTML = `<strong class="text-[#B83B2B]">${item.strokes} strokes</strong> → Digit ${item.strokes % 10}`;
+      } else {
+        label.textContent = "Awaiting character";
+      }
+    }
+
+    /**
+     * Core 384-Line Calculation Engine
+     */
+    function computeOracleVerse(c0, c1, c2) {
+      const h = c0.strokes % 10;
+      const t = c1.strokes % 10;
+      const o = c2.strokes % 10;
+      const rawTotal = h * 100 + t * 10 + o;
+
+      let finalVerse = rawTotal;
+      let reductions = 0;
+
+      if (finalVerse === 0) {
+        finalVerse = 384;
+      } else {
+        while (finalVerse > 384) {
+          finalVerse -= 384;
+          reductions++;
+        }
+      }
+
+      return {
+        digits: [h, t, o],
+        rawTotal,
+        finalVerse,
+        reductions
+      };
+    }
+
+    function updateLiveMathBar() {
+      const bar = document.getElementById("live-math-bar");
+      const [c0, c1, c2] = state.drawn;
+
+      if (!c0 && !c1 && !c2) {
+        bar.textContent = "Tap all three tiles above to compute your Hundreds, Tens, and Ones digits (modulo 384).";
+        return;
+      }
+
+      const part0 = c0 ? `1st: ${c0.strokes} strokes → ${c0.strokes % 10} (Hundreds)` : `1st: ?`;
+      const part1 = c1 ? `2nd: ${c1.strokes} strokes → ${c1.strokes % 10} (Tens)` : `2nd: ?`;
+      const part2 = c2 ? `3rd: ${c2.strokes} strokes → ${c2.strokes % 10} (Ones)` : `3rd: ?`;
+
+      if (c0 && c1 && c2) {
+        const calc = computeOracleVerse(c0, c1, c2);
+        let tail = "";
+        if (calc.rawTotal === 0) {
+          tail = `000 (Full Cycle) → <strong class="text-[#B83B2B]">Verse #384</strong>`;
+        } else if (calc.reductions > 0) {
+          tail = `${calc.rawTotal} − ${calc.reductions * 384} = <strong class="text-[#B83B2B]">Verse #${calc.finalVerse}</strong>`;
+        } else {
+          tail = `<strong class="text-[#B83B2B]">Verse #${calc.finalVerse}</strong>`;
+        }
+        bar.innerHTML = `${part0} &nbsp;|&nbsp; ${part1} &nbsp;|&nbsp; ${part2} &nbsp;→&nbsp; ${tail}`;
+      } else {
+        bar.innerHTML = `${part0} &nbsp;|&nbsp; ${part1} &nbsp;|&nbsp; ${part2}`;
+      }
+    }
+
+    // Reveal My Oracle Verse Button
+    const divinationPanel = document.getElementById("divination-panel");
+    const ritualPanel = document.getElementById("ritual-panel");
+    const ritualBagua = document.getElementById("ritual-bagua");
+    const resultPanel = document.getElementById("result-panel");
+
+    document.getElementById("reveal-btn").addEventListener("click", () => {
+      const missingIdx = state.drawn.findIndex(d => !d);
+      if (missingIdx !== -1) {
+        const ordinals = ["1st", "2nd", "3rd"];
+        showWarning(`Please draw or enter your ${ordinals[missingIdx]} Chinese character before revealing your verse.`);
+        return;
+      }
+
+      const qText = questionInput.value.trim() || "What guidance does the oracle offer for my current path?";
+      const calc = computeOracleVerse(state.drawn[0], state.drawn[1], state.drawn[2]);
+      const reading = buildVerseReading(calc.finalVerse, state.category, qText);
+
+      state.lastReading = {
+        chars: [...state.drawn],
+        calc,
+        reading
+      };
+
+      divinationPanel.classList.add("hidden");
+      resultPanel.classList.add("hidden");
+      ritualPanel.classList.remove("hidden");
+
+      ritualBagua.classList.remove("animate-ritual-spin");
+      void ritualBagua.offsetWidth;
+      ritualBagua.classList.add("animate-ritual-spin");
+
+      setTimeout(() => {
+        renderResultScroll();
+        ritualPanel.classList.add("hidden");
+        resultPanel.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 1200);
+    });
+
+    function renderResultScroll() {
+      if (!state.lastReading) return;
+      const { chars, calc, reading } = state.lastReading;
+
+      document.getElementById("res-verse-num").textContent = reading.verseNum;
+      document.getElementById("res-category-tag").textContent = reading.category;
+      document.getElementById("res-question-text").textContent = reading.question;
+      document.getElementById("res-tone-badge").textContent = reading.tone;
+
+      // Formula Summary Pill
+      let formulaPillText = "";
+      if (calc.rawTotal === 0) {
+        formulaPillText = `000 (Full Cycle) → Verse #384`;
+      } else if (calc.reductions > 0) {
+        formulaPillText = `${calc.rawTotal} − ${calc.reductions * 384} = Verse #${calc.finalVerse}`;
+      } else {
+        formulaPillText = `Combined ${String(calc.rawTotal).padStart(3, "0")} → Verse #${calc.finalVerse}`;
+      }
+      document.getElementById("res-formula-pill").textContent = formulaPillText;
+
+      // 3 Drawn Characters Summary Cards
+      const positions = ["1st · Hundreds", "2nd · Tens", "3rd · Ones"];
+      document.getElementById("res-chars-grid").innerHTML = chars.map((item, i) => `
+        <div class="p-2 rounded-lg bg-[#FFFDF8] border border-[#A67C37]/30 flex flex-col items-center">
+          <span class="text-[9px] uppercase tracking-wider text-[#5C5449]">${positions[i]}</span>
+          <span class="font-calligraphy text-2xl sm:text-3xl text-[#1F1C18] my-0.5">${item.char}</span>
+          <span class="text-[11px] font-semibold text-[#1F1C18]">${item.pinyin}</span>
+          <span class="text-[10px] text-[#5C5449] leading-tight">${item.meaning}</span>
+          <span class="mt-1 text-[10px] font-bold text-[#B83B2B]">${item.strokes} strokes → ${item.strokes % 10}</span>
+        </div>
+      `).join("");
+
+      // Classical Chinese Verse
+      document.getElementById("res-cn-poem").innerHTML = `
+        <div>${reading.cn[0]}，${reading.cn[1]}；</div>
+        <div>${reading.cn[2]}，${reading.cn[3]}。</div>
+      `;
+
+      // Poetic English Translation
+      document.getElementById("res-en-poem").textContent = `“${reading.en}”`;
+
+      // Guided Reading Sections
+      document.getElementById("res-symbolism").textContent = reading.symbolism;
+      document.getElementById("res-guidance-header").textContent = `Guidance for Your Question (${reading.category})`;
+      document.getElementById("res-guidance").textContent = reading.guidance;
+      document.getElementById("res-do-text").textContent = reading.doTip;
+      document.getElementById("res-avoid-text").textContent = reading.avoidTip;
+
+      document.getElementById("copy-toast").classList.add("hidden");
+    }
+
+    // Copy Oracle Reading to Clipboard
+    document.getElementById("copy-btn").addEventListener("click", () => {
+      if (!state.lastReading) return;
+      const { chars, reading } = state.lastReading;
+      const charSummary = chars.map(c => `${c.char} (${c.meaning}, ${c.strokes} strokes)`).join(" · ");
+
+      const formattedText = [
+        `ZHUGE LIANG'S ORACLE — Verse #${reading.verseNum} of 384`,
+        `Tone: ${reading.tone} | Focus: ${reading.category}`,
+        `Question: "${reading.question}"`,
+        `Drawn Characters: ${charSummary}`,
+        `----------------------------------------`,
+        `${reading.cn[0]}，${reading.cn[1]}；${reading.cn[2]}，${reading.cn[3]}。`,
+        `"${reading.en}"`,
+        `----------------------------------------`,
+        `Symbolism: ${reading.symbolism}`,
+        `Guidance: ${reading.guidance}`,
+        `Do: ${reading.doTip}`,
+        `Avoid: ${reading.avoidTip}`
+      ].join("\n");
+
+      const textarea = document.createElement("textarea");
+      textarea.value = formattedText;
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand("copy");
+        const toast = document.getElementById("copy-toast");
+        toast.classList.remove("hidden");
+        setTimeout(() => toast.classList.add("hidden"), 4000);
+      } catch (e) {
+        showWarning("Unable to copy automatically. Please select and copy the text manually.");
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    });
+
+    // Draw Another Oracle Reset
+    document.getElementById("again-btn").addEventListener("click", () => {
+      state.drawn = [null, null, null];
+
+      // Reset tap tiles
+      const tileDefaults = [
+        { glyph: "卦", hint: "Hold your question, tap to draw 1st" },
+        { glyph: "爻", hint: "Breathe calmly, tap to draw 2nd" },
+        { glyph: "籤", hint: "Trust instinct, tap to draw 3rd" }
+      ];
+
+      tileBtns.forEach((tile, idx) => {
+        tile.classList.remove("drawn");
+        document.getElementById(`tile-body-${idx}`).innerHTML = `
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border border-dashed border-[#B83B2B]/45 flex items-center justify-center mb-2 text-[#B83B2B]/75">
+            <span class="font-calligraphy text-2xl">${tileDefaults[idx].glyph}</span>
+          </div>
+          <span class="text-[11px] text-[#5C5449] leading-tight px-1">
+            ${tileDefaults[idx].hint}
+          </span>
+        `;
+        const footer = document.getElementById(`tile-footer-${idx}`);
+        footer.textContent = "Tap to Reveal";
+        footer.className = "text-[10px] font-medium text-[#B83B2B] bg-[#B83B2B]/8 px-2 py-0.5 rounded-full";
+      });
+
+      // Reset manual inputs
+      manualInputs.forEach((inp, idx) => {
+        inp.value = "";
+        updateManualInfo(idx);
+      });
+
+      updateLiveMathBar();
+      hideWarning();
+
+      resultPanel.classList.add("hidden");
+      divinationPanel.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    function showWarning(msg) {
+      const box = document.getElementById("inline-warning");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    function hideWarning() {
+      document.getElementById("inline-warning").classList.add("hidden");
+    }
+  </script>
+</body>
+</html>
